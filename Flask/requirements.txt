@@ -1,0 +1,7 @@
+Flask
+pymongo
+python-dotenv
+scikit-learn
+numpy
+pandas
+Werkzeug

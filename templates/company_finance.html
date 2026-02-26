@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}Payment & Finance - AgriMarket{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h2>AgriMarket</h2>
+    </div>
+    <ul class="sidebar-menu">
+        <li><a href="/company/dashboard" class="active">Dashboard</a></li>
+        <li><a href="/company/finance">Finance</a></li>
+        <li><a href="/company/marketplace">Marketplace</a></li>
+        <li><a href="/company/orders">Orders</a></li>
+        <li><a href="/logout">Logout</a></li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <div class="dashboard">
+        <!-- Header Section -->
+        <div class="finance-header">
+            <div>
+                <h1>💰 Payment & Finance</h1>
+                <p>Manage sales orders, invoices, stock verification, and payment tracking</p>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="dashboard-grid" style="margin-bottom:2.5rem;">
+            <div class="dashboard-card">
+                <div class="stat-icon">📊</div>
+                <h3>Total Revenue</h3>
+                <p style="font-size:2.25rem;font-weight:800;color:#6366f1;margin:1rem 0 0;">$0</p>
+                <p style="font-size:0.85rem;color:var(--text-secondary);">This month</p>
+            </div>
+            <div class="dashboard-card">
+                <div class="stat-icon">📋</div>
+                <h3>Pending Orders</h3>
+                <p style="font-size:2.25rem;font-weight:800;color:#f59e0b;margin:1rem 0 0;">0</p>
+                <p style="font-size:0.85rem;color:var(--text-secondary);">Awaiting approval</p>
+            </div>
+            <div class="dashboard-card">
+                <div class="stat-icon">💳</div>
+                <h3>Unpaid Invoices</h3>
+                <p style="font-size:2.25rem;font-weight:800;color:#ef4444;margin:1rem 0 0;">0</p>
+                <p style="font-size:0.85rem;color:var(--text-secondary);">Due soon</p>
+            </div>
+            <div class="dashboard-card">
+                <div class="stat-icon">✅</div>
+                <h3>Completed Orders</h3>
+                <p style="font-size:2.25rem;font-weight:800;color:#10b981;margin:1rem 0 0;">0</p>
+                <p style="font-size:0.85rem;color:var(--text-secondary);">This month</p>
+            </div>
+        </div>
+
+        <!-- Finance Options Grid -->
+        <div style="margin-bottom:2.5rem;">
+            <h2 style="color:var(--text-primary);margin-bottom:1.5rem;font-size:1.5rem;font-weight:700;">Finance Operations</h2>
+            <div class="finance-grid">
+                <!-- Create Sales Order Card -->
+                <div class="finance-card">
+                    <div class="finance-card-icon">📝</div>
+                    <h3>Create Sales Order</h3>
+                    <p>Generate new sales orders to manage bulk purchases and track order details</p>
+                    <div class="finance-card-features">
+                        <span>✓ Set order details</span>
+                        <span>✓ Add products</span>
+                        <span>✓ Auto-calculate totals</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">Create Order</a>
+                </div>
+
+                <!-- Auto Stock Check Card -->
+                <div class="finance-card">
+                    <div class="finance-card-icon">📦</div>
+                    <h3>Auto Stock Check</h3>
+                    <p>Verify stock availability and get real-time inventory status across all products</p>
+                    <div class="finance-card-features">
+                        <span>✓ Live inventory</span>
+                        <span>✓ Low stock alerts</span>
+                        <span>✓ Stock reports</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">Check Stock</a>
+                </div>
+
+                <!-- Generate Invoice Card -->
+                <div class="finance-card">
+                    <div class="finance-card-icon">🧾</div>
+                    <h3>Generate Invoice</h3>
+                    <p>Create professional invoices with automatic calculations and payment terms</p>
+                    <div class="finance-card-features">
+                        <span>✓ Auto-numbering</span>
+                        <span>✓ PDF export</span>
+                        <span>✓ Payment tracking</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">Generate Invoice</a>
+                </div>
+
+                <!-- Track Order Card -->
+                <div class="finance-card">
+                    <div class="finance-card-icon">🚚</div>
+                    <h3>Track Order & Dispatch</h3>
+                    <p>Monitor order status and track delivery information in real-time</p>
+                    <div class="finance-card-features">
+                        <span>✓ Order tracking</span>
+                        <span>✓ Dispatch status</span>
+                        <span>✓ Delivery updates</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">Track Orders</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Finance Tools -->
+        <div style="margin-bottom:2.5rem;">
+            <h2 style="color:var(--text-primary);margin-bottom:1.5rem;font-size:1.5rem;font-weight:700;">Payment Management</h2>
+            <div class="finance-grid">
+                <!-- View Payments Card -->
+                <div class="finance-card">
+                    <div class="finance-card-icon">💵</div>
+                    <h3>View Payments</h3>
+                    <p>Review all incoming and outgoing payment transactions and payment history</p>
+                    <div class="finance-card-features">
+                        <span>✓ Payment records</span>
+                        <span>✓ Payment status</span>
+                        <span>✓ Transaction history</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">View Payments</a>
+                </div>
+
+                <!-- Payment Due Report Card -->
+                <div class="finance-card">
+                    <div class="finance-card-icon">📈</div>
+                    <h3>Payment Due Report</h3>
+                    <p>Generate detailed reports of all outstanding payments and due dates</p>
+                    <div class="finance-card-features">
+                        <span>✓ Due date tracking</span>
+                        <span>✓ Amount summary</span>
+                        <span>✓ Export reports</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">Generate Report</a>
+                </div>
+
+                <!-- Financial Summary Card -->
+                <div class="finance-card">
+                    <div class="finance-card-icon">📊</div>
+                    <h3>Financial Summary</h3>
+                    <p>Get comprehensive financial overview with revenue, expenses, and profit analysis</p>
+                    <div class="finance-card-features">
+                        <span>✓ Revenue trends</span>
+                        <span>✓ Expense analysis</span>
+                        <span>✓ Profit margins</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">View Summary</a>
+                </div>
+
+                <!-- Settings & Configuration Card -->
+                <div class="finance-card">
+                    <div class="finance-card-icon">⚙️</div>
+                    <h3>Settings & Config</h3>
+                    <p>Configure payment methods, invoice templates, and financial preferences</p>
+                    <div class="finance-card-features">
+                        <span>✓ Payment methods</span>
+                        <span>✓ Invoice templates</span>
+                        <span>✓ Tax settings</span>
+                    </div>
+                    <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">Configure</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSS for Finance Page -->
+<style>
+.finance-header {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(6, 182, 212, 0.1));
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.finance-header h1 {
+    color: var(--text-primary);
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem;
+}
+
+.finance-header p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.finance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.finance-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.finance-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.finance-card:hover::before {
+    opacity: 1;
+}
+
+.finance-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+}
+
+.finance-card-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.finance-card h3 {
+    color: var(--text-primary);
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+}
+
+.finance-card p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin: 0 0 1.25rem;
+    line-height: 1.5;
+}
+
+.finance-card-features {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+}
+
+.finance-card-features span {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.finance-card .btn {
+    margin-top: auto;
+    padding: 0.875rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.finance-card .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .finance-header {
+        padding: 1.5rem;
+    }
+
+    .finance-header h1 {
+        font-size: 1.75rem;
+    }
+
+    .finance-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 1rem;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+    }
+}
+</style>
+{% endblock %}

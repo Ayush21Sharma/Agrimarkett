@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Management - AgriMarket{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>Inventory Management</h1>
+    <p>Track stock in warehouse: raw materials and processed products. Manage batches, expiry, and low-stock alerts.</p>
+    <h3>Add Stock Item</h3>
+    <form method="post" action="/company/api/inventory/add_item" class="simple-form">
+        <div class="form-group"><label>Name</label><input name="name" required></div>
+        <div class="form-group"><label>SKU</label><input name="sku" required></div>
+        <div class="form-group"><label>Unit</label><input name="unit" placeholder="kg, pcs..."></div>
+        <div class="form-group"><label>Min threshold</label><input name="min_threshold" type="number" value="0"></div>
+        <button class="btn btn-primary">Create Item</button>
+    </form>
+
+    <h3>Add Batch</h3>
+    <form method="post" action="/company/api/inventory/add_batch" class="simple-form">
+        <div class="form-group"><label>Item</label>
+            <select name="item_id">
+                {% for it in items %}
+                <option value="{{ it._id }}">{{ it.name }} ({{ it.sku }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group"><label>Batch No</label><input name="batch_no" required></div>
+        <div class="form-group"><label>Quantity</label><input name="quantity" type="number" required></div>
+        <div class="form-group"><label>Expiry (YYYY-MM-DD)</label><input name="expiry" type="date"></div>
+        <button class="btn btn-primary">Add Batch</button>
+    </form>
+
+    <h3>Low Stock Alerts</h3>
+    {% if low %}
+        <ul>
+        {% for it in low %}
+            <li><strong>{{ it.item.name }}</strong> — available: {{ it.total }} — min: {{ it.item.min_threshold }}</li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No low stock items.</p>
+    {% endif %}
+
+    <h3>Recent Batches</h3>
+    {% if batches %}
+        <table class="table">
+            <thead><tr><th>Item</th><th>Batch</th><th>Qty</th><th>Expiry</th><th>Added</th></tr></thead>
+            <tbody>
+            {% for b in batches %}
+                <tr>
+                    <td>{{ item_map.get(b.item_id, '—') }}</td>
+                    <td>{{ b.batch_no }}</td>
+                    <td>{{ b.quantity }}</td>
+                    <td>{{ b.expiry_date or '—' }}</td>
+                    <td>{% if b.created_at %}{{ b.created_at.strftime('%Y-%m-%d') }}{% else %}—{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No batches yet.</p>
+    {% endif %}
+
+    <p>Inventory features are now functional on a basic level. I can add CSV exports, low-stock email alerts, and batch-level consumption tracking next.</p>
+</div>
+{% endblock %}

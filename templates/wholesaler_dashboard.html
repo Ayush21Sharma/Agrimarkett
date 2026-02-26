@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}Wholesaler Dashboard - AgriMarket{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h2>AgriMarket</h2>
+    </div>
+    <ul class="sidebar-menu">
+        <li><a href="/dashboard" class="active">Dashboard</a></li>
+        <li><a href="/wholesaler/marketplace">Marketplace</a></li>
+        <li><a href="/wholesaler/orders">My Orders</a></li>
+        <li><a href="/logout">Logout</a></li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <div class="dashboard">
+        <h1>Wholesaler Dashboard</h1>
+        <p>Welcome, {{ session.user_name }}!</p>
+
+        <!-- Quick Stats -->
+        <div class="dashboard-grid stats-section">
+        <div class="dashboard-card">
+            <h3>📦 Total Orders</h3>
+            <p class="stat-number stat-orders">{{ my_orders|length }}</p>
+            <p>orders placed</p>
+        </div>
+        <div class="dashboard-card">
+            <h3>🛒 Marketplace</h3>
+            <p class="stat-number stat-products">{{ products|length }}</p>
+            <p>products available</p>
+        </div>
+        <div class="dashboard-card">
+            <h3>🚚 In Transit</h3>
+            <p class="stat-number stat-transit">{{ in_transit }}</p>
+            <p>orders on the way</p>
+        </div>
+    </div>
+
+    <!-- =============== SEARCH & BROWSE PRODUCTS =============== -->
+    <div class="ws-section">
+        <div class="ws-section-header">
+            <h2>🔍 Browse Products from Companies</h2>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-controls">
+            <input type="text" id="searchInput" placeholder="Search products by name, description or company...">
+            <select id="sortSelect">
+                <option value="default">Sort by</option>
+                <option value="price_low">Price: Low → High</option>
+                <option value="price_high">Price: High → Low</option>
+                <option value="name_az">Name: A → Z</option>
+                <option value="qty_high">Stock: Most First</option>
+            </select>
+            <button id="searchBtn" class="btn btn-primary">Search</button>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="products-grid" id="productsGrid">
+            {% if products %}
+                {% for product in products %}
+                <div class="ws-product"
+                     data-name="{{ product.name|lower }}"
+                     data-desc="{{ (product.description or '')|lower }}"
+                     data-price="{{ product.price }}"
+                     data-qty="{{ product.quantity }}"
+                     data-seller="{{ product.seller_name|default('Company',true)|lower }}">
+                    <div class="product-header">
+                        <h4>{{ product.name }}</h4>
+                        <span class="badge badge-active">In Stock</span>
+                    </div>
+                    <p>{{ product.description or 'No description' }}</p>
+                    <div class="product-details">
+                        <p>💰 <strong>Price:</strong> <span class="price">${{ product.price }}/unit</span></p>
+                        <p>📦 <strong>Available:</strong> {{ product.quantity }} units</p>
+                        <p>🏭 <strong>Seller:</strong> {{ product.seller_name or 'Company' }}</p>
+                    </div>
+                    <form method="POST" action="/wholesaler/purchase" class="purchase-form">
+                        <div class="form-group">
+                            <input type="number" name="quantity" min="1" max="{{ product.quantity }}" value="1" required>
+                        </div>
+                        {% if product.quantity > 0 %}
+                        <button type="submit" class="btn btn-primary">🛒 Order</button>
+                        {% else %}
+                        <button type="button" class="btn btn-disabled" disabled>Out of Stock</button>
+                        {% endif %}
+                    </form>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-data" id="noProducts">No products available from companies yet.</p>
+            {% endif %}
+        </div>
+        <p id="noResults" class="no-results">No products match your search.</p>
+    </div>
+
+    <!-- =============== MY ORDERS SECTION =============== -->
+    <div class="ws-section">
+        <div class="ws-section-header">
+            <h2>📋 My Orders</h2>
+            <div class="order-filters">
+                <button class="order-filter-btn active" data-filter="all">All</button>
+                <button class="order-filter-btn" data-filter="pending">Pending</button>
+                <button class="order-filter-btn" data-filter="confirmed">Confirmed</button>
+                <button class="order-filter-btn" data-filter="shipped">Shipped</button>
+                <button class="order-filter-btn" data-filter="delivered">Delivered</button>
+            </div>
+        </div>
+
+        {% if my_orders %}
+        <div class="ws-orders-list" id="ordersList">
+            {% for order in my_orders %}
+            <div class="ws-order-card" data-status="{{ order.status }}">
+                <div class="ws-order-header">
+                    <div>
+                        <span class="order-id">Order #{{ (order._id|string)[:8] }}</span>
+                        <span class="badge badge-{{ order.status }}"> {{ order.status }}</span>
+                    </div>
+                    <span class="order-date">{{ order.created_at.strftime('%b %d, %Y %H:%M') if order.created_at else '—' }}</span>
+                </div>
+                <div class="ws-order-body">
+                    <div class="ws-order-info">
+                        <p>🏷️ <strong>Product:</strong> {{ order.product_name or order.product_id }}</p>
+                        <p>📦 <strong>Quantity:</strong> {{ order.quantity }} units</p>
+                        <p>💰 <strong>Total:</strong> ${{ order.total_price }}</p>
+                        <p>🏭 <strong>Seller:</strong> {{ order.seller_name or 'Company' }}</p>
+                    </div>
+                    <div class="ws-order-actions">
+                        {% if order.status not in ['pending', 'cancelled'] %}
+                            <button class="btn btn-sm btn-outline track-btn" data-id="{{ order._id }}">📦 Track</button>
+                        {% endif %}
+                        {% if order.status == 'confirmed' %}
+                            <button class="btn btn-sm btn-primary simulate-btn" data-id="{{ order._id }}">⚡ Simulate</button>
+                        {% endif %}
+                        {% if order.status == 'delivered' %}
+                            <span class="delivered-status">✅ Delivered</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <!-- Mini progress bar -->
+                {% set status_map = {'pending':0,'confirmed':1,'shipped':2,'nearest_hub':3,'out_for_delivery':4,'delivered':5} %}
+                {% set pct = ((status_map.get(order.status, 0)) / 5 * 100)|int %}
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width:{{ pct }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="no-data">No orders yet. Browse products above and place your first order!</p>
+        {% endif %}
+    </div>
+</div>
+
+{% include "_tracking_modal.html" %}
+
+<style>
+/* Search input focus */
+#searchInput:focus{outline:none;border-color:#3498db;box-shadow:0 0 0 3px rgba(52,152,219,0.12);}
+
+/* Order filter buttons */
+.order-filter-btn{background:#ecf0f1;border:none;padding:0.4rem 1rem;border-radius:20px;font-size:0.85rem;cursor:pointer;transition:all .2s;color:#666;}
+.order-filter-btn:hover{background:#d5dbdb;}
+.order-filter-btn.active{background:linear-gradient(135deg,#3498db,#2ecc71);color:#fff;font-weight:600;}
+
+/* Order cards */
+.ws-orders-list{display:flex;flex-direction:column;gap:1rem;}
+.ws-order-card{background:#fafbfc;border:1px solid #eee;border-radius:10px;padding:1.2rem 1.5rem;transition:all .3s;}
+.ws-order-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.06);border-color:#d5dbdb;}
+.ws-order-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;flex-wrap:wrap;gap:0.5rem;}
+.ws-order-body{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+.ws-order-info{display:flex;gap:1.5rem;flex-wrap:wrap;}
+.ws-order-info p{margin:0;font-size:0.9rem;color:#555;}
+.ws-order-actions{display:flex;gap:0.5rem;align-items:center;}
+
+/* Hide animation for filtered cards */
+.ws-product.hidden,.ws-order-card.hidden{display:none;}
+
+@media(max-width:700px){
+    .ws-order-info{flex-direction:column;gap:0.3rem;}
+    .ws-order-body{flex-direction:column;align-items:flex-start;}
+}
+</div>
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    // ========= Product Search & Sort =========
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const sortSelect = document.getElementById('sortSelect');
+    const grid = document.getElementById('productsGrid');
+    const cards = Array.from(document.querySelectorAll('.ws-product'));
+    const noResults = document.getElementById('noResults');
+
+    function filterProducts(){
+        const q = searchInput.value.toLowerCase().trim();
+        let visible = 0;
+        cards.forEach(c=>{
+            const name = c.dataset.name || '';
+            const desc = c.dataset.desc || '';
+            const seller = c.dataset.seller || '';
+            const match = !q || name.includes(q) || desc.includes(q) || seller.includes(q);
+            c.classList.toggle('hidden', !match);
+            if(match) visible++;
+        });
+        noResults.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    function sortProducts(){
+        const val = sortSelect.value;
+        const sorted = [...cards];
+        if(val === 'price_low') sorted.sort((a,b) => parseFloat(a.dataset.price) - parseFloat(b.dataset.price));
+        else if(val === 'price_high') sorted.sort((a,b) => parseFloat(b.dataset.price) - parseFloat(a.dataset.price));
+        else if(val === 'name_az') sorted.sort((a,b) => (a.dataset.name||'').localeCompare(b.dataset.name||''));
+        else if(val === 'qty_high') sorted.sort((a,b) => parseInt(b.dataset.qty) - parseInt(a.dataset.qty));
+        sorted.forEach(c => grid.appendChild(c));
+    }
+
+    searchInput.addEventListener('input', filterProducts);
+    searchBtn.addEventListener('click', filterProducts);
+    searchInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); filterProducts(); }});
+    sortSelect.addEventListener('change', ()=>{ sortProducts(); filterProducts(); });
+
+    // ========= Order Status Filter =========
+    const filterBtns = document.querySelectorAll('.order-filter-btn');
+    const orderCards = document.querySelectorAll('.ws-order-card');
+
+    filterBtns.forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+            filterBtns.forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            const f = btn.dataset.filter;
+            orderCards.forEach(c=>{
+                if(f === 'all') c.classList.remove('hidden');
+                else c.classList.toggle('hidden', c.dataset.status !== f);
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

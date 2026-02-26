@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Crop Prediction - AgriMarket{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h2>🌾 Crop Yield Prediction</h2>
+        <p>Enter environmental data to predict the best crop</p>
+    </div>
+
+    <form id="predictionForm" class="prediction-form">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="temperature">🌡️ Temperature (°C)</label>
+                <input type="number" id="temperature" name="temperature" step="0.1" required placeholder="e.g. 25.5">
+            </div>
+            <div class="form-group">
+                <label for="humidity">💧 Humidity (%)</label>
+                <input type="number" id="humidity" name="humidity" min="0" max="100" required placeholder="e.g. 70">
+            </div>
+            <div class="form-group">
+                <label for="rainfall">🌧️ Rainfall (mm)</label>
+                <input type="number" id="rainfall" name="rainfall" step="0.1" required placeholder="e.g. 120">
+            </div>
+            <div class="form-group">
+                <label for="ph">🧪 Soil pH</label>
+                <input type="number" id="ph" name="ph" step="0.1" min="0" max="14" required placeholder="e.g. 6.5">
+            </div>
+            <div class="form-group">
+                <label for="nitrogen">🟢 Nitrogen (kg/ha)</label>
+                <input type="number" id="nitrogen" name="nitrogen" step="0.1" required placeholder="e.g. 40">
+            </div>
+            <div class="form-group">
+                <label for="phosphorus">🔵 Phosphorus (kg/ha)</label>
+                <input type="number" id="phosphorus" name="phosphorus" step="0.1" required placeholder="e.g. 60">
+            </div>
+            <div class="form-group form-group-full">
+                <label for="potassium">🟠 Potassium (kg/ha)</label>
+                <input type="number" id="potassium" name="potassium" step="0.1" required placeholder="e.g. 50">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="predictBtn">
+            🔍 Predict Crop
+        </button>
+    </form>
+</div>
+
+<!-- ============ PREDICTION RESULT POPUP / MODAL ============ -->
+<div id="predictionOverlay" class="pred-overlay">
+    <div class="pred-modal">
+        <button class="pred-close" id="closeModal">&times;</button>
+        <div class="pred-icon">🌱</div>
+        <h2 class="pred-title">Prediction Result</h2>
+        <div class="pred-value" id="predValue">--</div>
+        <p class="pred-label">Recommended Crop</p>
+        <div class="pred-details" id="predDetails">
+            <!-- filled by JS -->
+        </div>
+        <p class="pred-note">Based on the environmental factors you provided.</p>
+        <button class="pred-new-btn" id="newPredBtn">🔄 New Prediction</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    const form = document.getElementById("predictionForm");
+    const overlay = document.getElementById("predictionOverlay");
+    const closeBtn = document.getElementById("closeModal");
+    const newBtn = document.getElementById("newPredBtn");
+    const predictBtn = document.getElementById("predictBtn");
+
+    form.addEventListener("submit", function(e){
+        e.preventDefault();
+        predictBtn.classList.add("loading");
+        predictBtn.textContent = "Predicting...";
+
+        const formData = new FormData(form);
+
+        fetch("{{ url_for('predict_crop') }}", {
+            method: "POST",
+            body: formData,
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        })
+        .then(res => res.json())
+        .then(data => {
+            predictBtn.classList.remove("loading");
+            predictBtn.textContent = "🔍 Predict Crop";
+
+            if(data.error){
+                alert("Error: " + data.error);
+                return;
+            }
+
+            // Fill modal
+            document.getElementById("predValue").textContent = data.prediction;
+
+            const details = document.getElementById("predDetails");
+            details.innerHTML = `
+                <div class="detail-chip">🌡️ Temp <span>${data.inputs.temperature}°C</span></div>
+                <div class="detail-chip">💧 Humidity <span>${data.inputs.humidity}%</span></div>
+                <div class="detail-chip">🌧️ Rainfall <span>${data.inputs.rainfall} mm</span></div>
+                <div class="detail-chip">🧪 pH <span>${data.inputs.ph}</span></div>
+                <div class="detail-chip">🟢 N <span>${data.inputs.nitrogen} kg/ha</span></div>
+                <div class="detail-chip">🔵 P <span>${data.inputs.phosphorus} kg/ha</span></div>
+                <div class="detail-chip detail-chip-full">🟠 K <span>${data.inputs.potassium} kg/ha</span></div>
+            `;
+
+            // Show overlay
+            overlay.classList.add("show");
+        })
+        .catch(err => {
+            predictBtn.classList.remove("loading");
+            predictBtn.textContent = "🔍 Predict Crop";
+            alert("Something went wrong: " + err);
+        });
+    });
+
+    function hideModal(){
+        overlay.classList.remove("show");
+    }
+
+    closeBtn.addEventListener("click", hideModal);
+    newBtn.addEventListener("click", function(){ hideModal(); form.reset(); });
+    overlay.addEventListener("click", function(e){ if(e.target === overlay) hideModal(); });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics - AgriMarket{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>Reports & Analytics</h1>
+    <p>Generate important reports: procurement, sales, profit/loss, farmer-wise supply, product-wise sales, inventory, payment due.</p>
+
+    <ul>
+        <li><a href="#">Total procurement report</a></li>
+        <li><a href="#">Sales report</a></li>
+        <li><a href="#">Profit and Loss</a></li>
+        <li><a href="#">Farmer-wise supply</a></li>
+        <li><a href="#">Product-wise sales</a></li>
+        <li><a href="#">Inventory report</a></li>
+        <li><a href="#">Payment due report</a></li>
+    </ul>
+
+    <p>Reports will be implemented server-side (DB aggregations). I can add endpoints that return CSV/JSON or charts next.</p>
+</div>
+{% endblock %}

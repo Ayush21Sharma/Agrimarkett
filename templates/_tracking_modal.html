@@ -1,0 +1,227 @@
+<!-- ============ DELIVERY TRACKING POPUP MODAL ============ -->
+<div id="trackingOverlay" class="trk-overlay">
+    <div class="trk-modal">
+        <button class="trk-close" id="trkClose">&times;</button>
+        <h2 class="trk-heading">📦 Order Tracking</h2>
+        <p class="trk-order-id" id="trkOrderId"></p>
+
+        <!-- Stepper -->
+        <div class="trk-stepper" id="trkStepper">
+            <!-- steps injected by JS -->
+        </div>
+
+        <!-- Timeline details -->
+        <div class="trk-timeline" id="trkTimeline"></div>
+
+        <!-- Action buttons -->
+        <div class="trk-actions" id="trkActions"></div>
+    </div>
+</div>
+
+<style>
+/* ===== Tracking Overlay ===== */
+.trk-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:9999;opacity:0;transition:opacity .35s;}
+.trk-overlay.show{display:flex;opacity:1;}
+
+/* ===== Modal Card ===== */
+.trk-modal{background:#fff;border-radius:18px;padding:2.5rem 2rem 2rem;max-width:520px;width:92%;text-align:center;position:relative;
+    box-shadow:0 20px 60px rgba(0,0,0,0.25);
+    transform:translateY(40px) scale(0.95);opacity:0;transition:all .4s cubic-bezier(.22,1,.36,1);
+    max-height:90vh;overflow-y:auto;}
+.trk-overlay.show .trk-modal{transform:translateY(0) scale(1);opacity:1;}
+
+.trk-close{position:absolute;top:12px;right:16px;background:none;border:none;font-size:1.8rem;color:#aaa;cursor:pointer;transition:color .2s;}
+.trk-close:hover{color:#e74c3c;}
+
+.trk-heading{color:#2c3e50;font-size:1.4rem;margin-bottom:0.3rem;}
+.trk-order-id{color:#888;font-size:0.85rem;margin-bottom:1.5rem;}
+
+/* ===== Stepper ===== */
+.trk-stepper{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;padding:0 0.5rem;position:relative;}
+.trk-stepper::before{content:'';position:absolute;top:22px;left:30px;right:30px;height:3px;background:#e0e0e0;z-index:0;}
+
+.trk-step{display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;flex:1;}
+.trk-step-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+    background:#e0e0e0;color:#999;transition:all .4s;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+.trk-step.active .trk-step-icon{background:linear-gradient(135deg,#f39c12,#e67e22);color:#fff;animation:pulse 1.5s infinite;}
+.trk-step.done .trk-step-icon{background:linear-gradient(135deg,#2ecc71,#27ae60);color:#fff;}
+.trk-step-label{font-size:0.7rem;color:#999;margin-top:6px;text-align:center;max-width:70px;line-height:1.2;}
+.trk-step.active .trk-step-label,.trk-step.done .trk-step-label{color:#2c3e50;font-weight:600;}
+
+/* progress line overlay */
+.trk-progress-line{position:absolute;top:22px;left:30px;height:3px;background:linear-gradient(90deg,#2ecc71,#27ae60);z-index:0;transition:width .6s ease;}
+
+/* ===== Timeline ===== */
+.trk-timeline{text-align:left;margin:0 auto 1.5rem;max-width:380px;}
+.trk-timeline-item{display:flex;align-items:flex-start;margin-bottom:0.8rem;opacity:0;animation:fadeSlide .4s ease forwards;}
+.trk-timeline-dot{width:10px;height:10px;border-radius:50%;background:#2ecc71;margin-top:5px;margin-right:12px;flex-shrink:0;}
+.trk-timeline-dot.pending-dot{background:#e0e0e0;}
+.trk-timeline-info{flex:1;}
+.trk-timeline-status{font-weight:600;color:#2c3e50;font-size:0.9rem;text-transform:capitalize;}
+.trk-timeline-time{font-size:0.75rem;color:#aaa;}
+
+/* ===== Action buttons ===== */
+.trk-actions{display:flex;gap:0.8rem;justify-content:center;flex-wrap:wrap;}
+.trk-btn{padding:0.65rem 1.5rem;border:none;border-radius:8px;font-size:0.95rem;cursor:pointer;transition:all .3s;}
+.trk-btn-advance{background:linear-gradient(135deg,#3498db,#2980b9);color:#fff;}
+.trk-btn-advance:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(52,152,219,0.35);}
+.trk-btn-simulate{background:linear-gradient(135deg,#f39c12,#e67e22);color:#fff;}
+.trk-btn-simulate:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(243,156,18,0.35);}
+.trk-btn-close{background:#ecf0f1;color:#2c3e50;}
+.trk-btn-close:hover{background:#ddd;}
+
+/* badge colors for new statuses */
+.badge-shipped{background:#3498db;color:#fff;}
+.badge-nearest_hub{background:#9b59b6;color:#fff;}
+.badge-out_for_delivery{background:#f39c12;color:#fff;}
+.badge-delivered{background:#2ecc71;color:#fff;}
+.badge-confirmed{background:#27ae60;color:#fff;}
+.badge-pending{background:#95a5a6;color:#fff;}
+.badge-cancelled{background:#e74c3c;color:#fff;}
+
+/* small outline btn */
+.btn-outline{background:transparent;border:1.5px solid #3498db;color:#3498db;border-radius:6px;padding:0.35rem 0.8rem;cursor:pointer;transition:all .2s;}
+.btn-outline:hover{background:#3498db;color:#fff;}
+
+/* ===== Keyframes ===== */
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(243,156,18,0.4)}50%{box-shadow:0 0 0 10px rgba(243,156,18,0)}}
+@keyframes fadeSlide{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+
+@media(max-width:500px){
+    .trk-stepper{flex-wrap:wrap;gap:0.5rem;}
+    .trk-stepper::before,.trk-progress-line{display:none;}
+    .trk-modal{padding:1.5rem 1rem;}
+}
+</style>
+
+<script>
+(function(){
+    const STEPS = [
+        {key:'pending',       icon:'🛒', label:'Order Placed'},
+        {key:'confirmed',     icon:'✅', label:'Confirmed'},
+        {key:'shipped',       icon:'🚚', label:'Shipped'},
+        {key:'nearest_hub',   icon:'🏬', label:'Nearest Hub'},
+        {key:'out_for_delivery', icon:'🏍️', label:'Out for Delivery'},
+        {key:'delivered',     icon:'📬', label:'Delivered'}
+    ];
+
+    const overlay  = document.getElementById('trackingOverlay');
+    const closeBtn = document.getElementById('trkClose');
+    let currentOrderId = null;
+
+    function showModal(){ overlay.style.display='flex'; requestAnimationFrame(()=>overlay.classList.add('show')); }
+    function hideModal(){ overlay.classList.remove('show'); setTimeout(()=>overlay.style.display='none',400); }
+
+    closeBtn.addEventListener('click', hideModal);
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) hideModal(); });
+
+    function renderTracker(data){
+        const stepperEl  = document.getElementById('trkStepper');
+        const timelineEl = document.getElementById('trkTimeline');
+        const actionsEl  = document.getElementById('trkActions');
+        const orderIdEl  = document.getElementById('trkOrderId');
+
+        orderIdEl.textContent = 'Order #' + data.order_id.substring(0,8);
+
+        const currentIdx = STEPS.findIndex(s=>s.key===data.status);
+
+        // Build stepper
+        let stepperHTML = '';
+        STEPS.forEach((s, i) => {
+            let cls = '';
+            if(i < currentIdx) cls = 'done';
+            else if(i === currentIdx) cls = 'active';
+            stepperHTML += `<div class="trk-step ${cls}"><div class="trk-step-icon">${s.icon}</div><div class="trk-step-label">${s.label}</div></div>`;
+        });
+        // progress line
+        const pct = currentIdx > 0 ? (currentIdx / (STEPS.length - 1)) * 100 : 0;
+        stepperHTML += `<div class="trk-progress-line" style="width:calc(${pct}% - 30px)"></div>`;
+        stepperEl.innerHTML = stepperHTML;
+
+        // Build timeline
+        let tlHTML = '';
+        const trackingMap = {};
+        (data.tracking || []).forEach(t => { trackingMap[t.status] = t.timestamp; });
+        STEPS.forEach((s, i) => {
+            const ts = trackingMap[s.key];
+            const dotCls = i <= currentIdx ? '' : 'pending-dot';
+            const delay = i * 0.1;
+            tlHTML += `<div class="trk-timeline-item" style="animation-delay:${delay}s">
+                <div class="trk-timeline-dot ${dotCls}"></div>
+                <div class="trk-timeline-info">
+                    <div class="trk-timeline-status">${s.label}</div>
+                    <div class="trk-timeline-time">${ts || (i <= currentIdx ? '—' : 'Pending')}</div>
+                </div>
+            </div>`;
+        });
+        timelineEl.innerHTML = tlHTML;
+
+        // Actions
+        let actHTML = '';
+        if(data.status !== 'delivered' && data.status !== 'cancelled'){
+            actHTML += `<button class="trk-btn trk-btn-advance" onclick="advanceOrder('${data.order_id}')">⏩ Next Stage</button>`;
+            actHTML += `<button class="trk-btn trk-btn-simulate" onclick="simulateOrder('${data.order_id}')">⚡ Simulate Full Delivery</button>`;
+        } else if(data.status === 'delivered'){
+            actHTML += `<div style="color:#2ecc71;font-size:1.2rem;font-weight:700;">✅ Delivered Successfully!</div>`;
+        }
+        actHTML += `<button class="trk-btn trk-btn-close" onclick="document.getElementById('trackingOverlay').classList.remove('show');setTimeout(()=>document.getElementById('trackingOverlay').style.display='none',400)">Close</button>`;
+        actionsEl.innerHTML = actHTML;
+    }
+
+    async function loadTracking(orderId){
+        currentOrderId = orderId;
+        try{
+            const res = await fetch(`/api/order/${orderId}/tracking`);
+            const data = await res.json();
+            if(data.error){ alert(data.error); return; }
+            renderTracker(data);
+            showModal();
+        }catch(e){ alert('Error loading tracking: '+e); }
+    }
+
+    window.advanceOrder = async function(orderId){
+        try{
+            const res = await fetch(`/api/order/${orderId}/advance`, {method:'POST'});
+            const data = await res.json();
+            if(data.error){ alert(data.error); return; }
+            renderTracker(data.tracking);
+            // also refresh badge in table
+            setTimeout(()=>location.reload(), 1500);
+        }catch(e){ alert('Error: '+e); }
+    };
+
+    window.simulateOrder = async function(orderId){
+        try{
+            const res = await fetch(`/api/order/${orderId}/simulate`, {method:'POST'});
+            const data = await res.json();
+            if(data.error){ alert(data.error); return; }
+            // animate through each step
+            const steps = data.tracking.flow;
+            let i = 0;
+            function animateStep(){
+                if(i >= steps.length){ setTimeout(()=>location.reload(), 1200); return; }
+                // temporarily set status
+                data.tracking.status = steps[i];
+                renderTracker(data.tracking);
+                i++;
+                setTimeout(animateStep, 600);
+            }
+            animateStep();
+        }catch(e){ alert('Error: '+e); }
+    };
+
+    // Bind track buttons
+    document.querySelectorAll('.track-btn').forEach(btn=>{
+        btn.addEventListener('click', ()=> loadTracking(btn.dataset.id));
+    });
+
+    // Bind simulate buttons (on table)
+    document.querySelectorAll('.simulate-btn').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+            loadTracking(btn.dataset.id).then(()=>{
+                // auto-trigger simulation after modal opens
+            });
+        });
+    });
+})();
+</script>

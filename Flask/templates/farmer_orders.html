@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Your Orders - AgriMarket{% endblock %}
+
+{% block content %}
+<div class="orders-container">
+    <h2>My Sales Orders</h2>
+    <p>Track orders from companies and wholesalers buying your products</p>
+
+    {% if orders %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Buyer</th>
+                <th>Contact</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Total Price</th>
+                <th>Status</th>
+                <th>Order Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>{{ order._id }}</td>
+                <td>
+                    <strong>{{ order.buyer.name }}</strong><br>
+                    <small>{{ order.buyer.role }}</small>
+                </td>
+                <td>
+                    <div>{{ order.buyer.phone or '—' }}</div>
+                    <div>{{ order.buyer.email or '—' }}</div>
+                    <div>{{ order.buyer.address or '—' }}</div>
+                </td>
+                <td>{{ order.product.name }}</td>
+                <td>{{ order.quantity }}</td>
+                <td>${{ order.total_price }}</td>
+                <td><span class="badge badge-{{ order.status }}">{{ order.status }}</span></td>
+                <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') if order.created_at else '—' }}</td>
+                <td>
+                        {% if order.status == 'pending' %}
+                            <button class="btn btn-success ajax-accept" data-id="{{ order._id }}">Accept</button>
+                            <button class="btn btn-danger ajax-decline" data-id="{{ order._id }}">Decline</button>
+                    {% else %}
+                        <small>No actions</small>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="no-data">No orders yet. Your products will appear here once someone purchases them!</p>
+    {% endif %}
+</div>
+<script>
+document.querySelectorAll('.ajax-accept').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+        const id = btn.dataset.id;
+        if(!confirm('Accept this order?')) return;
+        try{
+            const res = await fetch(`/farmer/order/${id}/accept`, {method:'POST'});
+            if(res.redirected) window.location = res.url; else location.reload();
+        }catch(e){console.error(e); alert('Error');}
+    });
+});
+
+document.querySelectorAll('.ajax-decline').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+        const id = btn.dataset.id;
+        const reason = prompt('Please enter a reason for declining (optional):');
+        if(reason===null) return; // cancel
+        try{
+            const res = await fetch(`/farmer/order/${id}/decline`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({reason})});
+            if(res.redirected) window.location = res.url; else location.reload();
+        }catch(e){console.error(e); alert('Error');}
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Dashboard - AgriMarket{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h2>AgriMarket</h2>
+    </div>
+    <ul class="sidebar-menu">
+        <li><a href="/dashboard" class="active">Dashboard</a></li>
+        <li><a href="/farmer/predict_crop">Crop Prediction</a></li>
+        <li><a href="/farmer/disease_detection">Disease Detection</a></li>
+        <li><a href="/farmer/insurance">Insurance</a></li>
+        <li><a href="/farmer/products">Sell Products</a></li>
+        <li><a href="/farmer/orders">My Orders</a></li>
+        <li><a href="/logout">Logout</a></li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <div class="dashboard">
+        <!-- Header Section -->
+        <div class="farmer-header">
+            <div>
+                <h1>👨‍🌾 Farmer Dashboard</h1>
+                <p>Welcome, {{ session.user_name }}! Manage your farm operations and sales</p>
+            </div>
+        </div>
+
+        <!-- Quick Stats Grid -->
+        <div class="dashboard-grid" style="margin-bottom:2.5rem;">
+            <div class="dashboard-card">
+                <h3>🌾 My Products</h3>
+                <p style="font-size:2rem;font-weight:800;color:#6366f1;margin:1rem 0 0;">0</p>
+                <p style="font-size:0.85rem;color:var(--text-secondary);">Listed for sale</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>📦 Pending Orders</h3>
+                <p style="font-size:2rem;font-weight:800;color:#f59e0b;margin:1rem 0 0;">0</p>
+                <p style="font-size:0.85rem;color:var(--text-secondary);">Awaiting approval</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>✅ Completed</h3>
+                <p style="font-size:2rem;font-weight:800;color:#10b981;margin:1rem 0 0;">0</p>
+                <p style="font-size:0.85rem;color:var(--text-secondary);">This season</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>💰 Total Earnings</h3>
+                <p style="font-size:2rem;font-weight:800;color:#8b5cf6;margin:1rem 0 0;">$0</p>
+                <p style="font-size:0.85rem;color:var(--text-secondary);\">Lifetime total</p>
+            </div>
+        </div>
+
+        <!-- Farm Tools Section -->
+        <h2 style="color:var(--text-primary);margin-bottom:1.5rem;font-size:1.5rem;font-weight:700;">🛠️ Farm Tools & Services</h2>
+        <div class="farmer-tools-grid">
+        <div class="dashboard-card">
+            <div class="feature-icon">🌱</div>
+            <h3>Crop Prediction</h3>
+            <p>Predict crop yield based on environmental factors and weather patterns</p>
+            <a href="/farmer/predict_crop" class="btn btn-primary" style="width:100%;text-align:center;margin-top:auto;">Predict Now</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="feature-icon">🔬</div>
+            <h3>Disease Detection</h3>
+            <p>Identify and manage crop diseases with AI-powered analysis</p>
+            <a href="/farmer/disease_detection" class="btn btn-primary" style="width:100%;text-align:center;margin-top:auto;">Check Health</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="feature-icon">🛡️</div>
+            <h3>Insurance Plans</h3>
+            <p>Protect your crops with comprehensive insurance coverage</p>
+            <a href="/farmer/insurance" class="btn btn-primary" style="width:100%;text-align:center;margin-top:auto;">View Plans</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="feature-icon">🛒</div>
+            <h3>Sell Products</h3>
+            <p>Sell your agricultural products directly to companies and wholesalers</p>
+            <a href="/farmer/products" class="btn btn-primary" style="width:100%;text-align:center;margin-top:auto;">Start Selling</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="feature-icon">📋</div>
+            <h3>My Orders</h3>
+            <p>Track and manage all your sales orders and delivery status</p>
+            <a href="/farmer/orders" class="btn btn-primary" style="width:100%;text-align:center;margin-top:auto;">View Orders</a>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="feature-icon">🏪</div>
+            <h3>Buy Supplies</h3>
+            <p>Find and buy seeds, fertilizers, and farm tools from suppliers</p>
+            <a href="/farmer/buy_fertilizer" class="btn btn-primary" style="width:100%;text-align:center;margin-top:auto;">Find Stores</a>
+        </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

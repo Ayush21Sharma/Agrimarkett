@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Procurement - AgriMarket{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>Procurement</h1>
+    <p>Create purchase orders to farmers, schedule pickups, and view farmer supply history.</p>
+
+    <ul>
+        <li><a href="#">Create purchase order</a></li>
+        <li><a href="#">Schedule pickup</a></li>
+        <li><a href="#">View farmer supply history</a></li>
+    </ul>
+    <h3>Create Purchase Order</h3>
+    <form method="post" action="/company/procurement/create_po" class="simple-form">
+        <div class="form-group"><label>Farmer ID</label><input name="farmer_id" required></div>
+        <div class="form-group"><label>Product ID</label><input name="product_id" required></div>
+        <div class="form-group"><label>Quantity</label><input name="quantity" type="number" required></div>
+        <div class="form-group"><label>Price per unit</label><input name="price" type="number" step="0.01" required></div>
+        <button class="btn btn-primary">Create PO</button>
+    </form>
+
+    <h3>Schedule Pickup</h3>
+    <form method="post" action="/company/procurement/schedule_pickup" class="simple-form">
+        <div class="form-group"><label>PO ID</label><input name="po_id" required></div>
+        <div class="form-group"><label>When</label><input name="when" type="datetime-local"></div>
+        <div class="form-group"><label>Notes</label><input name="notes"></div>
+        <button class="btn btn-primary">Schedule Pickup</button>
+    </form>
+
+    <h3>Your Purchase Orders</h3>
+    {% if purchase_orders %}
+        <table class="table">
+            <thead><tr><th>PO ID</th><th>Farmer</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for p in purchase_orders %}
+                <tr>
+                    <td>{{ p._id }}</td>
+                    <td>{{ p.farmer_id }}</td>
+                    <td>{{ p.product_id }}</td>
+                    <td>{{ p.quantity }}</td>
+                    <td>{{ p.total_price }}</td>
+                    <td>{{ p.status }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No purchase orders yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

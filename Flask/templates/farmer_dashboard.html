@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Dashboard - AgriMarket{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>Farmer Dashboard</h1>
+    <p>Welcome, {{ session.user_name }}!</p>
+
+
+    <!-- My Profile Dropdown (Top Left) -->
+    <div class="profile-dropdown">
+        <button class="profile-btn">My Profile &#9662;</button>
+        <ul class="profile-list">
+            <li><strong>My Address:</strong> {{ session.user_address or 'Not Provided' }}</li>
+            <li><a href="/customer_support">Customer Support</a></li>
+            <li><a href="/about_us">About Us</a></li>
+            <li><a href="/notifications">Notifications</a></li>
+            <li><a href="/logout">Log Out</a></li>
+        </ul>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <h3>Crop Prediction</h3>
+            <p>Predict crop yield based on environmental factors</p>
+            <a href="/farmer/predict_crop" class="btn btn-primary">Go to Prediction</a>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Disease Detection</h3>
+            <p>Identify and manage crop diseases</p>
+            <a href="/farmer/disease_detection" class="btn btn-primary">Check Diseases</a>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Insurance Plans</h3>
+            <p>Protect your crops with insurance coverage</p>
+            <a href="/farmer/insurance" class="btn btn-primary">View Insurance</a>
+        </div>
+
+
+
+        <div class="dashboard-card">
+            <h3>Sell Products</h3>
+            <p>Sell your agricultural products to companies</p>
+            <a href="/farmer/products" class="btn btn-primary">Sell Farm Products</a>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>View Orders</h3>
+            <p>Manage your orders and sales</p>
+            <a href="/farmer/orders" class="btn btn-primary">View Orders</a>
+        </div>
+
+        <!-- Buy Fertilizer/Seeds Section -->
+        <div class="dashboard-card">
+            <h3>Buy Fertilizer & Seeds</h3>
+            <p>Find and buy from nearby fertilizer and seeds stores. Contact details available.</p>
+            <a href="/farmer/buy_fertilizer" class="btn btn-primary">View Nearby Stores</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

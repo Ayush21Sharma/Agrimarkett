@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Submissions - AgriMarket{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h2>AgriMarket</h2>
+    </div>
+    <ul class="sidebar-menu">
+        <li><a href="/company/dashboard">Dashboard</a></li>
+        <li><a href="/company/reports">Reports</a></li>
+        <li><a href="/company/procurement">Procurement</a></li>
+        <li><a href="/company/submissions" class="active">Submissions</a></li>
+        <li><a href="/logout">Logout</a></li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+<div class="dashboard">
+    <!-- Header Section -->
+    <div class="submission-header">
+        <div>
+            <h1>✅ Farmer Submissions</h1>
+            <p>Review, approve, and manage farmer supply submissions with quality ratings</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="dashboard-grid" style="margin-bottom:2.5rem;">
+        <div class="dashboard-card">
+            <h3>📬 Pending</h3>
+            <p style="font-size:2rem;font-weight:800;color:#f59e0b;margin:1rem 0 0;">0</p>
+            <p style="font-size:0.85rem;color:var(--text-secondary);">Awaiting review</p>
+        </div>
+        <div class="dashboard-card">
+            <h3>✅ Approved</h3>
+            <p style="font-size:2rem;font-weight:800;color:#10b981;margin:1rem 0 0;">0</p>
+            <p style="font-size:0.85rem;color:var(--text-secondary);">Total approved</p>
+        </div>
+        <div class="dashboard-card">
+            <h3>❌ Rejected</h3>
+            <p style="font-size:2rem;font-weight:800;color:#ef4444;margin:1rem 0 0;">0</p>
+            <p style="font-size:0.85rem;color:var(--text-secondary);">Total rejected</p>
+        </div>
+        <div class="dashboard-card">
+            <h3>⭐ Top Farmers</h3>
+            <p style="font-size:2rem;font-weight:800;color:#6366f1;margin:1rem 0 0;">0</p>
+            <p style="font-size:0.85rem;color:var(--text-secondary);">High rated</p>
+        </div>
+    </div>
+
+    <!-- Submission Management -->
+    <div style="margin-bottom:2.5rem;">
+        <h2 style="color:var(--text-primary);margin-bottom:1.5rem;font-size:1.5rem;font-weight:700;">Submission Management</h2>
+        <div class="submission-grid">
+            <div class="submission-card">
+                <div class="submission-icon">👀</div>
+                <h3>Review Submissions</h3>
+                <p>Review new farmer submissions and verify product quality details</p>
+                <div class="submission-features">
+                    <span>✓ View details</span>
+                    <span>✓ Quality check</span>
+                    <span>✓ Farmer info</span>
+                </div>
+                <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">Review Now</a>
+            </div>
+
+            <div class="submission-card">
+                <div class="submission-icon">✔️</div>
+                <h3>Approve / Reject</h3>
+                <p>Make approval decisions and provide feedback to farmers</p>
+                <div class="submission-features">
+                    <span>✓ Quick actions</span>
+                    <span>✓ Add comments</span>
+                    <span>✓ Track history</span>
+                </div>
+                <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">Manage</a>
+            </div>
+
+            <div class="submission-card">
+                <div class="submission-icon">⭐</div>
+                <h3>Farmer Ratings</h3>
+                <p>Rate farmers based on quality, reliability, and compliance</p>
+                <div class="submission-features">
+                    <span>✓ Quality score</span>
+                    <span>✓ Rating history</span>
+                    <span>✓ Performance trends</span>
+                </div>
+                <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">View Ratings</a>
+            </div>
+
+            <div class="submission-card">
+                <div class="submission-icon">📊</div>
+                <h3>Supply Records</h3>
+                <p>View complete supply history and compliance records for all farmers</p>
+                <div class="submission-features">
+                    <span>✓ Supply history</span>
+                    <span>✓ Compliance status</span>
+                    <span>✓ Export reports</span>
+                </div>
+                <a href="#" class="btn btn-primary" style="width:100%;text-align:center;">View Records</a>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- CSS for Submissions Page -->
+<style>
+.submission-header {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(6, 182, 212, 0.1));
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.submission-header h1 {
+    color: var(--text-primary);
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem;
+}
+
+.submission-header p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.submission-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.submission-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.submission-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.submission-card:hover::before {
+    opacity: 1;
+}
+
+.submission-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+}
+
+.submission-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.submission-card h3 {
+    color: var(--text-primary);
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+}
+
+.submission-card p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin: 0 0 1.25rem;
+    line-height: 1.5;
+}
+
+.submission-features {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+}
+
+.submission-features span {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.submission-card .btn {
+    padding: 0.875rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: var(--transition);
+    margin-top: auto;
+}
+
+.submission-card .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+
+@media (max-width: 768px) {
+    .submission-header {
+        padding: 1.5rem;
+    }
+    .submission-header h1 {
+        font-size: 1.75rem;
+    }
+    .submission-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
+</style>
+{% endblock %}

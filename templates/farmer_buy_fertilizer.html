@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Nearby Fertilizer & Seeds Stores - AgriMarket{% endblock %}
+
+{% block content %}
+<div class="location-section">
+    <h2>Nearby Fertilizer & Seeds Stores</h2>
+    <button id="find-nearby" class="btn btn-primary">Find Stores Near Me</button>
+    <div id="map" style="width:100%;height:480px;margin:20px 0;border-radius:8px;overflow:hidden;"></div>
+    <div id="store-results" style="margin-top:18px"></div>
+</div>
+
+<!-- Leaflet CSS/JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+<style>
+  /* small tweaks for map and results */
+  #map { background: #eee; }
+  #store-results .store-item { background:#fff;padding:12px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.06);margin-bottom:12px;}
+  #store-results .store-item h4{margin:0 0 6px}
+</style>
+
+<script>
+// Use Leaflet + Overpass API to find nearby stores matching seed/fertilizer terms
+async function queryOverpass(lat, lon, radius = 5000) {
+    // Broadened Overpass QL to match more local terms and shop types
+    const q = `
+        [out:json][timeout:25];
+        (
+          node(around:${radius},${lat},${lon})[name~"(?i)seed|beej|beeja|fertil|fertiliz|khad|fertiliser|fertilizer"]; 
+          node(around:${radius},${lat},${lon})[shop~"(?i)agricultural|farm_supply|garden_centre|seed|hardware|supplier|chemicals"];
+          way(around:${radius},${lat},${lon})[name~"(?i)seed|beej|beeja|fertil|fertiliz|khad|fertiliser|fertilizer"]; 
+          way(around:${radius},${lat},${lon})[shop~"(?i)agricultural|farm_supply|garden_centre|seed|hardware|supplier|chemicals"];
+          rel(around:${radius},${lat},${lon})[name~"(?i)seed|beej|beeja|fertil|fertiliz|khad|fertiliser|fertilizer"]; 
+          rel(around:${radius},${lat},${lon})[shop~"(?i)agricultural|farm_supply|garden_centre|seed|hardware|supplier|chemicals"];
+        );
+        out center 50;
+    `;
+
+    const url = 'https://overpass-api.de/api/interpreter';
+    // Use form-encoded POST body (Overpass accepts `data=` form param) to improve compatibility
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body: 'data=' + encodeURIComponent(q)
+    });
+
+    const text = await res.text();
+    if (!res.ok) {
+        // include response body in error to help debug CORS or rate-limit issues
+        throw new Error('Overpass request failed: ' + res.status + ' - ' + text);
+    }
+
+    // Try to parse JSON; if Overpass returned plain text error, this will throw and be caught by caller
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch (e) {
+        throw new Error('Invalid JSON from Overpass: ' + e.message + ' - ' + text);
+    }
+
+    console.log('Overpass returned', data.elements ? data.elements.length : 'no elements', 'elements');
+    return data.elements || [];
+}
+
+function formatAddress(tags) {
+    const parts = [];
+    if (tags['addr:street']) parts.push(tags['addr:street']);
+    if (tags['addr:postcode']) parts.push(tags['addr:postcode']);
+    if (tags['addr:city']) parts.push(tags['addr:city']);
+    if (tags['addr:state']) parts.push(tags['addr:state']);
+    return parts.join(', ');
+}
+
+document.getElementById('find-nearby').addEventListener('click', async () => {
+    const btn = document.getElementById('find-nearby');
+    btn.disabled = true; btn.textContent = 'Finding...';
+
+    if (!navigator.geolocation) {
+        alert('Geolocation not supported in this browser');
+        btn.disabled = false; btn.textContent = 'Find Stores Near Me';
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+
+        // init leaflet map
+        const map = L.map('map').setView([lat, lon], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // show user marker
+        const userMarker = L.circleMarker([lat, lon], {radius:8, color:'#2E86AB'}).addTo(map).bindPopup('You are here').openPopup();
+
+        try {
+            const elements = await queryOverpass(lat, lon, 5000);
+            const resultsDiv = document.getElementById('store-results');
+            resultsDiv.innerHTML = '';
+
+            if (!elements || elements.length === 0) {
+                resultsDiv.innerHTML = '<p>No nearby fertilizer/seed stores found within 5 km.</p>';
+                btn.disabled = false; btn.textContent = 'Find Stores Near Me';
+                return;
+            }
+
+            // add markers and list
+            elements.forEach((el, idx) => {
+                // determine lat/lon: node has lat/lon; way/rel provide center
+                const latEl = el.lat || (el.center && el.center.lat);
+                const lonEl = el.lon || (el.center && el.center.lon);
+                if (!latEl || !lonEl) return;
+
+                const name = el.tags && (el.tags.name || el.tags['name:en']) || 'Unknown';
+                const phone = el.tags && (el.tags.phone || el.tags['contact:phone'] || el.tags['telephone']) || '';
+                const addr = el.tags ? formatAddress(el.tags) : '';
+
+                const marker = L.marker([latEl, lonEl]).addTo(map);
+                const popupHtml = `<strong>${name}</strong><br>${addr}${phone? '<br>Phone: '+phone : ''}`;
+                marker.bindPopup(popupHtml);
+
+                                const item = document.createElement('div');
+                                item.className = 'store-item';
+                                item.innerHTML = `<h4>${name}</h4>
+                                                                    <div>${addr}</div>
+                                                                    ${phone? `<div><strong>Contact:</strong> ${phone}</div>` : ''}
+                                                                    <div style="margin-top:8px">
+                                                                        <button class="btn-view" data-idx="${idx}">View on map</button>
+                                                                        <button class="btn-save" data-name="${escapeHtml(name)}" data-lat="${latEl}" data-lon="${lonEl}" data-phone="${phone}" data-addr="${escapeHtml(addr)}" style="margin-left:8px">Save Store</button>
+                                                                    </div>`;
+                resultsDiv.appendChild(item);
+
+                // clicking 'View on map' opens popup
+                item.querySelector('.btn-view').addEventListener('click', () => {
+                    map.setView([latEl, lonEl], 16);
+                    marker.openPopup();
+                });
+                const saveBtn = item.querySelector('.btn-save');
+                if (saveBtn) {
+                    saveBtn.addEventListener('click', async () => {
+                        const payload = {
+                            name: saveBtn.dataset.name,
+                            lat: parseFloat(saveBtn.dataset.lat),
+                            lon: parseFloat(saveBtn.dataset.lon),
+                            phone: saveBtn.dataset.phone,
+                            address: saveBtn.dataset.addr
+                        };
+                        try {
+                            const res = await fetch('/farmer/save_store', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            });
+                            const json = await res.json();
+                            if (json.ok) {
+                                alert('Store saved to your profile.');
+                            } else {
+                                alert('Save failed: ' + (json.error || 'unknown'));
+                            }
+                        } catch (err) {
+                            console.error(err);
+                            alert('Error saving store');
+                        }
+                    });
+                }
+            });
+
+            // utility: simple escape for attribute insertion
+            function escapeHtml(str){
+                if(!str) return '';
+                return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+            }
+
+        } catch (err) {
+            console.error(err);
+            document.getElementById('store-results').innerHTML = '<p>Error fetching nearby stores. Try again later.</p>';
+        }
+
+        btn.disabled = false; btn.textContent = 'Find Stores Near Me';
+    }, (err) => {
+        alert('Unable to get your location. Allow location access and try again.');
+        btn.disabled = false; btn.textContent = 'Find Stores Near Me';
+    }, { enableHighAccuracy: true, timeout: 10000 });
+});
+</script>
+
+{% endblock %}

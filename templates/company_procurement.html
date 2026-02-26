@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}Procurement - AgriMarket{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h2>AgriMarket</h2>
+    </div>
+    <ul class="sidebar-menu">
+        <li><a href="/company/dashboard">Dashboard</a></li>
+        <li><a href="/company/reports">Reports</a></li>
+        <li><a href="/company/procurement" class="active">Procurement</a></li>
+        <li><a href="/company/submissions">Submissions</a></li>
+        <li><a href="/logout">Logout</a></li>
+    </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+<div class="dashboard">
+    <!-- Header Section -->
+    <div class="procurement-header">
+        <div>
+            <h1>🚜 Procurement Management</h1>
+            <p>Create purchase orders, schedule pickups, and manage farmer relationships</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="dashboard-grid" style="margin-bottom:2.5rem;">
+        <div class="dashboard-card">
+            <h3>📦 Purchase Orders</h3>
+            <p style="font-size:2rem;font-weight:800;color:#6366f1;margin:1rem 0 0;">{% if purchase_orders %}{{ purchase_orders|length }}{% else %}0{% endif %}</p>
+            <p style="font-size:0.85rem;color:var(--text-secondary);">Active POs</p>
+        </div>
+        <div class="dashboard-card">
+            <h3>🚚 Pickups</h3>
+            <p style="font-size:2rem;font-weight:800;color:#f59e0b;margin:1rem 0 0;">0</p>
+            <p style="font-size:0.85rem;color:var(--text-secondary);">Scheduled</p>
+        </div>
+        <div class="dashboard-card">
+            <h3>👨‍🌾 Farmers</h3>
+            <p style="font-size:2rem;font-weight:800;color:#10b981;margin:1rem 0 0;">0</p>
+            <p style="font-size:0.85rem;color:var(--text-secondary);">Active suppliers</p>
+        </div>
+        <div class="dashboard-card">
+            <h3>💰 Total Value</h3>
+            <p style="font-size:2rem;font-weight:800;color:#8b5cf6;margin:1rem 0 0;">$0</p>
+            <p style="font-size:0.85rem;color:var(--text-secondary);">This month</p>
+        </div>
+    </div>
+
+    <!-- Operations Section -->
+    <div style="margin-bottom:2.5rem;">
+        <h2 style="color:var(--text-primary);margin-bottom:1.5rem;font-size:1.5rem;font-weight:700;">Procurement Operations</h2>
+        <div class="procurement-grid">
+            <!-- Create PO Card -->
+            <div class="procurement-card">
+                <div class="procurement-icon">📝</div>
+                <h3>Create Purchase Order</h3>
+                <p>Create new purchase orders from farmers with item details and pricing</p>
+                <form method="post" action="/company/procurement/create_po" class="procurement-form">
+                    <div class="form-group">
+                        <label>Farmer ID</label>
+                        <input name="farmer_id" placeholder="Enter farmer ID" required style="width:100%;padding:0.7rem;border:1px solid var(--border-color);border-radius:8px;background:var(--dark-bg);color:var(--text-primary);">
+                    </div>
+                    <div class="form-group">
+                        <label>Product ID</label>
+                        <input name="product_id" placeholder="Enter product ID" required style="width:100%;padding:0.7rem;border:1px solid var(--border-color);border-radius:8px;background:var(--dark-bg);color:var(--text-primary);">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input name="quantity" type="number" placeholder="0" required style="width:100%;padding:0.7rem;border:1px solid var(--border-color);border-radius:8px;background:var(--dark-bg);color:var(--text-primary);">
+                    </div>
+                    <div class="form-group">
+                        <label>Price per unit</label>
+                        <input name="price" type="number" step="0.01" placeholder="0.00" required style="width:100%;padding:0.7rem;border:1px solid var(--border-color);border-radius:8px;background:var(--dark-bg);color:var(--text-primary);">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:auto;">Create PO</button>
+                </form>
+            </div>
+
+            <!-- Schedule Pickup Card -->
+            <div class="procurement-card">
+                <div class="procurement-icon">🚚</div>
+                <h3>Schedule Pickup</h3>
+                <p>Schedule pickup for purchase orders at farmer locations</p>
+                <form method="post" action="/company/procurement/schedule_pickup" class="procurement-form">
+                    <div class="form-group">
+                        <label>PO ID</label>
+                        <input name="po_id" placeholder="Enter PO ID" required style="width:100%;padding:0.7rem;border:1px solid var(--border-color);border-radius:8px;background:var(--dark-bg);color:var(--text-primary);">
+                    </div>
+                    <div class="form-group">
+                        <label>Pickup Date & Time</label>
+                        <input name="when" type="datetime-local" required style="width:100%;padding:0.7rem;border:1px solid var(--border-color);border-radius:8px;background:var(--dark-bg);color:var(--text-primary);">
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <input name="notes" placeholder="Add pickup instructions..." style="width:100%;padding:0.7rem;border:1px solid var(--border-color);border-radius:8px;background:var(--dark-bg);color:var(--text-primary);">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:auto;\">Schedule</button>
+                </form>
+            </div>
+
+            <!-- Farmer History Card -->
+            <div class="procurement-card">
+                <div class="procurement-icon">📊</div>
+                <h3>Farmer Supply History</h3>
+                <p>View complete supply history and farmer performance metrics</p>
+                <div class="procurement-features">
+                    <span>✓ Supply records</span>
+                    <span>✓ Quality metrics</span>
+                    <span>✓ Performance ratings</span>
+                </div>
+                <a href="#" class="btn btn-primary" style="width:100%;text-align:center;margin-top:auto;\">View History</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Purchase Orders Section -->
+    {% if purchase_orders %}
+    <div style="margin-bottom:2.5rem;">
+        <h2 style="color:var(--text-primary);margin-bottom:1.5rem;font-size:1.5rem;font-weight:700;\">📋 Active Purchase Orders</h2>
+        <div class="orders-table-container" style="background:var(--card-bg);border:1px solid var(--border-color);border-radius:16px;overflow:hidden;\">
+            <table class="orders-table\" style="width:100%;border-collapse:collapse;\">
+                <thead>
+                    <tr style="background:rgba(99,102,241,0.1);border-bottom:1px solid var(--border-color);\">
+                        <th style="padding:1rem;text-align:left;color:var(--text-primary);font-weight:600;\">PO ID</th>
+                        <th style="padding:1rem;text-align:left;color:var(--text-primary);font-weight:600;\">Farmer</th>
+                        <th style="padding:1rem;text-align:left;color:var(--text-primary);font-weight:600;\">Product</th>
+                        <th style="padding:1rem;text-align:center;color:var(--text-primary);font-weight:600;\">Qty</th>
+                        <th style="padding:1rem;text-align:right;color:var(--text-primary);font-weight:600;\">Total</th>
+                        <th style="padding:1rem;text-align:center;color:var(--text-primary);font-weight:600;\">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for p in purchase_orders %}
+                    <tr style="border-bottom:1px solid var(--border-color);hover:background:var(--hover-bg);\">
+                        <td style="padding:1rem;color:var(--text-primary);\">{{ (p._id|string)[:8] }}</td>
+                        <td style="padding:1rem;color:var(--text-secondary);\">{{ p.farmer_id }}</td>
+                        <td style="padding:1rem;color:var(--text-secondary);\">{{ p.product_id }}</td>
+                        <td style="padding:1rem;text-align:center;color:var(--text-secondary);\">{{ p.quantity }}</td>
+                        <td style="padding:1rem;text-align:right;color:var(--text-primary);font-weight:600;\">${{ p.total_price }}</td>
+                        <td style="padding:1rem;text-align:center;\"><span class=\"badge badge-{{ p.status }}\" style=\"padding:0.4rem 0.8rem;border-radius:6px;font-size:0.85rem;\">{{ p.status }}</span></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+</div>
+
+<!-- CSS for Procurement Page -->
+<style>
+.procurement-header {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(6, 182, 212, 0.1));
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.procurement-header h1 {
+    color: var(--text-primary);
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem;
+}
+
+.procurement-header p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+.procurement-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.procurement-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.procurement-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.procurement-card:hover::before {
+    opacity: 1;
+}
+
+.procurement-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+}
+
+.procurement-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.procurement-card h3 {
+    color: var(--text-primary);
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+}
+
+.procurement-card p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin: 0 0 1.25rem;
+    line-height: 1.5;
+}
+
+.procurement-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    flex-grow: 1;
+}
+
+.procurement-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.procurement-form .form-group label {
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.procurement-features {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+}
+
+.procurement-features span {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.procurement-card .btn {
+    padding: 0.875rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.procurement-card .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+
+.orders-table-container {
+    overflow-x: auto;
+}
+
+.orders-table tbody tr:hover {
+    background-color: var(--hover-bg);
+}
+
+@media (max-width: 768px) {
+    .procurement-header {
+        padding: 1.5rem;
+    }
+    .procurement-header h1 {
+        font-size: 1.75rem;
+    }
+    .procurement-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
+</style>
+{% endblock %}
